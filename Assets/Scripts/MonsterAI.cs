@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System;
 using System.Collections;
 using Pathfinding;
@@ -41,12 +41,17 @@ public class MonsterAI : MonoBehaviour
     public int health;
 	public int maxHealth;
 
-    float originalSpeed;
+    float baseSpeed; // unmodified speed, restored when a freeze ends
+    bool dead;
+
+    Coroutine burnRoutine;
+    Coroutine freezeRoutine;
 
     void Awake()
     {
         seeker = GetComponent<Seeker>();
         rb = GetComponent<Rigidbody2D>();
+        baseSpeed = speed;
 
 		/*
         // Start a new path to the target position, return the result to the OnPathComplete method
@@ -56,27 +61,23 @@ public class MonsterAI : MonoBehaviour
     }
 
 	void Start() {
-		target = GameObject.Find("Player").transform;
-		if (target == null)
-		{
-			return;
-		}
-        originalSpeed = speed;
+		GameObject playerObject = GameObject.Find("Player");
+		target = playerObject != null ? playerObject.transform : null;
 	}
 
+    // request a fresh path to the target several times a second
     IEnumerator UpdatePath()
     {
-        if (target == null)
+        while (true)
         {
-            //TODO: Insert a player search here.
-           //return false;
+            if (target != null)
+            {
+                // return the result to the OnPathComplete method
+                seeker.StartPath(transform.position, target.position, OnPathComplete);
+            }
+
+            yield return new WaitForSeconds(1f / updateRate);
         }
-
-        // Start a new path to the target position, return the result to the OnPathComplete method
-        seeker.StartPath(transform.position, target.position, OnPathComplete);
-
-        yield return new WaitForSeconds(1f / updateRate);
-        StartCoroutine(UpdatePath());
     }
 
     public void OnPathComplete(Path p)
@@ -100,7 +101,6 @@ public class MonsterAI : MonoBehaviour
 
         if (Vector2.Distance(transform.position, target.transform.position) <= 7 && !aggressive)
         {
-            seeker.StartPath(transform.position, target.position, OnPathComplete);
 
             StartCoroutine(UpdatePath());
             aggressive = true;
@@ -156,17 +156,14 @@ public class MonsterAI : MonoBehaviour
 
         if (coll.gameObject.tag == "WeaponCollider")
         {
-            gameObject.GetComponent<SpriteRenderer>().color = Color.white;
-            StopCoroutine(Burn());
-            StopCoroutine(Freeze());
+            ClearStatusEffects();
             if (Player.Instance.firePower > 0)
             {
-                StartCoroutine(Burn());
+                burnRoutine = StartCoroutine(Burn());
             }
             if (Player.Instance.icePower > 0)
             {
-                originalSpeed = speed;
-                StartCoroutine(Freeze());
+                freezeRoutine = StartCoroutine(Freeze());
             }
             SoundController.Instance.RandomizeSfxLarge(largeMonsterHitSound);
 
@@ -189,31 +186,11 @@ public class MonsterAI : MonoBehaviour
     }
 
 	void DestroyEnemy() {
+		if (dead) return; // a weapon hit and a burn tick can both land the killing blow
+		dead = true;
+
 		if (CompareTag ("Small Monster")) {
-			Vector3 shardPosition = new Vector3(transform.position.x, transform.position.y, 0.0f);
-
-			// prevent shards from spawning inside walls
-			while (true) {
-				int x = Mathf.RoundToInt (shardPosition.x);
-				int y = Mathf.RoundToInt (shardPosition.y);
-				try {
-					bool notOnWall = Dungeon.Instance.roomStructure [x, y].tile != Dungeon.Instance.wall; // shard position not on wall
-					bool notOnBox = Dungeon.Instance.roomStructure [x, y].entity != Dungeon.Instance.box; // shard position not on boxes
-					bool notOnLever = Dungeon.Instance.roomStructure [x, y].entity != Dungeon.Instance.lever; // shard position not on levers
-					bool onLeverButAtEdge = Dungeon.Instance.roomStructure[x, y].entity == Dungeon.Instance.lever && Mathf.Abs(shardPosition.x - x) > 0.25f && Mathf.Abs(shardPosition.y - y) > 0.25f; // shard position not inside levers
-					if (notOnWall && notOnBox && (notOnLever || onLeverButAtEdge)) {
-						shardPosition -= (transform.position - Player.Instance.transform.position).normalized * 0.1f;
-						break;
-					}
-				} catch (IndexOutOfRangeException) {
-					shardPosition = Player.Instance.transform.position;
-					break;
-				}
-
-				shardPosition -= (transform.position - Player.Instance.transform.position).normalized * 0.05f;
-			}
-
-			GameObject treasureObject = Instantiate (shard, shardPosition, Quaternion.identity);
+			GameObject treasureObject = Instantiate (shard, Dungeon.Instance.FindShardDropPosition (transform.position), Quaternion.identity);
 			treasureObject.transform.SetParent (Dungeon.Instance.dungeonVisual.transform);
 
 			Player.Instance.score += 10;
@@ -231,35 +208,54 @@ public class MonsterAI : MonoBehaviour
 		Destroy(gameObject);
 	}
 
+    // stop any running burn/freeze and undo their effects
+    void ClearStatusEffects()
+    {
+        if (burnRoutine != null) StopCoroutine(burnRoutine);
+        if (freezeRoutine != null) StopCoroutine(freezeRoutine);
+        burnRoutine = null;
+        freezeRoutine = null;
+
+        speed = baseSpeed;
+        gameObject.GetComponent<SpriteRenderer>().color = Color.white;
+        SetEffectActive("FlamesParticleEffect", false);
+        SetEffectActive("IceParticleEffect", false);
+    }
+
+    void SetEffectActive(string effectName, bool active)
+    {
+        Transform effect = transform.Find(effectName);
+        if (effect != null) effect.gameObject.SetActive(active);
+    }
+
     IEnumerator Burn()
     {
-        transform.Find("FlamesParticleEffect").gameObject.SetActive(true);
-        yield return new WaitForSeconds(0.5f);
-		health -= Player.Instance.firePower * 5;
-        if (health <= 0)
+        SetEffectActive("FlamesParticleEffect", true);
+        for (int tick = 0; tick < 2; tick++)
         {
-			DestroyEnemy ();
+            yield return new WaitForSeconds(0.5f);
+            health -= Player.Instance.firePower * 5;
+            if (health <= 0)
+            {
+                DestroyEnemy ();
+                yield break;
+            }
         }
-        yield return new WaitForSeconds(0.5f);
-		health -= Player.Instance.firePower * 5;
-        if (health <= 0)
-        {
-			DestroyEnemy ();
-        }
-        transform.Find("FlamesParticleEffect").gameObject.SetActive(false);
+        SetEffectActive("FlamesParticleEffect", false);
+        burnRoutine = null;
     }
 
     IEnumerator Freeze()
     {
-        transform.Find("IceParticleEffect").gameObject.SetActive(true);
-		float slowFactor = Mathf.Max(1 - Player.Instance.icePower / 10.0f, 0);
-		gameObject.GetComponent<SpriteRenderer>().color = Color.Lerp (Color.blue, Color.white, slowFactor);
-        originalSpeed = speed;
-		speed *= slowFactor;
+        SetEffectActive("IceParticleEffect", true);
+        float slowFactor = Mathf.Max(1 - Player.Instance.icePower / 10.0f, 0);
+        gameObject.GetComponent<SpriteRenderer>().color = Color.Lerp (Color.blue, Color.white, slowFactor);
+        speed = baseSpeed * slowFactor;
         yield return new WaitForSeconds(1);
-        speed = originalSpeed;
-        transform.Find("IceParticleEffect").gameObject.SetActive(false);
+        speed = baseSpeed;
+        SetEffectActive("IceParticleEffect", false);
         gameObject.GetComponent<SpriteRenderer>().color = Color.white;
+        freezeRoutine = null;
     }
 
 }

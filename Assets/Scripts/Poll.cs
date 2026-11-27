@@ -40,7 +40,7 @@ public class Poll : MonoBehaviour {
     void Awake()
     {
 		if (Instance != null) {
-			Destroy (Instance);
+			Destroy (this); // keep the existing poll, drop this duplicate
 		} else {
 			Instance = this;
 		}
@@ -52,19 +52,22 @@ public class Poll : MonoBehaviour {
     void Start () {
 		_channel = GameMaster.Instance.username;
 
-        if (TwitchChatClient.singleton != null)
-        {
-            TwitchChatClient.singleton.AddChatListener(OnChatMessage);
-        }
+		if (TwitchChatClient.singleton == null)
+		{
+			Debug.LogWarning("No TwitchChatClient in the scene; chat votes are disabled.", this);
+			return;
+		}
 
-        if (!string.IsNullOrEmpty(_channel))
-        {
-            TwitchChatClient.singleton.JoinChannel(_channel);
-        }
-        else
-        {
-            Debug.LogWarning("No channel name entered for poll! Enter a channel name and restart the scene.", this);
-        }
+		TwitchChatClient.singleton.AddChatListener(OnChatMessage);
+
+		if (!string.IsNullOrEmpty(_channel))
+		{
+			TwitchChatClient.singleton.JoinChannel(_channel);
+		}
+		else
+		{
+			Debug.LogWarning("No channel name entered for poll! Enter a channel name and restart the scene.", this);
+		}
 			
     }
 
@@ -181,20 +184,18 @@ public class Poll : MonoBehaviour {
 	// create UI element based on the lowerleft coordinates (x, y), and its width and height
 	private GameObject instantiateBubble(Sprite sprite, float x, float y, float width, float height)
 	{
-		GameObject bubble = new GameObject ();
-		bubble.AddComponent<RectTransform> ();
-		bubble.AddComponent<Image> ();
-		bubble.GetComponent<Image> ().sprite = sprite;
+		GameObject bubble = new GameObject ("Shout Bubble");
 		bubble.tag = "Shout Bubble";
-		GameObject newUI = Instantiate (bubble);
-		newUI.transform.SetParent (transform);
-		newUI.GetComponent<RectTransform> ().anchoredPosition = new Vector2(x, y);
-		newUI.GetComponent<RectTransform> ().sizeDelta = new Vector2 (width, height);
-		newUI.GetComponent<RectTransform> ().anchorMax = new Vector2 (0.5f, 0.5f);
-		newUI.GetComponent<RectTransform> ().anchorMin = new Vector2 (0.5f, 0.5f);
-		newUI.GetComponent<RectTransform> ().pivot = new Vector2 (0.5f, 0.5f);
+		RectTransform rect = bubble.AddComponent<RectTransform> ();
+		bubble.AddComponent<Image> ().sprite = sprite;
+		rect.SetParent (transform);
+		rect.anchoredPosition = new Vector2(x, y);
+		rect.sizeDelta = new Vector2 (width, height);
+		rect.anchorMax = new Vector2 (0.5f, 0.5f);
+		rect.anchorMin = new Vector2 (0.5f, 0.5f);
+		rect.pivot = new Vector2 (0.5f, 0.5f);
 
-		return newUI;
+		return bubble;
 	}
 
 	public void ResetVoteWeapon()

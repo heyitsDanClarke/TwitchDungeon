@@ -12,12 +12,13 @@ public class Cerberus : MonoBehaviour {
     int moveReset;
     bool paused;
     bool moveLeft;
+    bool dead;
 
-	float originalSpeed;
+    float baseSpeed; // unmodified speed, restored when a freeze ends
     public float speed;
     public float damage;
-	public int health = 8;
-	public int maxHealth = 8;
+    public int health = 8;
+    public int maxHealth = 8;
 
     public GameObject fireball;
     public GameObject iceball;
@@ -26,9 +27,14 @@ public class Cerberus : MonoBehaviour {
 
     public GameObject eyebat;
 
+    Coroutine pauseFireRoutine;
+    Coroutine burnRoutine;
+    Coroutine freezeRoutine;
+
     void Start()
     {
-		moveReset = UnityEngine.Random.Range(1, 3);
+        baseSpeed = speed;
+        moveReset = UnityEngine.Random.Range(1, 3);
         _rb = GetComponent<Rigidbody2D>();
         _anim = GetComponent<Animator>();
         _rb.linearVelocity = ChooseDirection();
@@ -52,23 +58,28 @@ public class Cerberus : MonoBehaviour {
                 counter += Time.deltaTime;
                 if (counter >= moveReset)
                 {
-                    StartCoroutine(PauseFire());
+                    pauseFireRoutine = StartCoroutine(PauseFire());
                     moveLeft = !moveLeft;
                     moveReset = UnityEngine.Random.Range(1, 3);
                     counter = 0;
                 }
                 if(spawnCounter >= 4)
                 {
-					Instantiate(eyebat, new Vector3(0, 2, 0), transform.rotation).transform.SetParent(Dungeon.Instance.enemyVisual.transform);
-					Instantiate(eyebat, new Vector3(15, 2, 0), transform.rotation).transform.SetParent(Dungeon.Instance.enemyVisual.transform);
+                    Instantiate(eyebat, new Vector3(0, 2, 0), transform.rotation).transform.SetParent(Dungeon.Instance.enemyVisual.transform);
+                    Instantiate(eyebat, new Vector3(15, 2, 0), transform.rotation).transform.SetParent(Dungeon.Instance.enemyVisual.transform);
                     spawnCounter = 0;
                 }
             }
         }
         else
         {
+            // only cancel the attack: burn and freeze must still run to completion so they clean up after themselves
             paused = false;
-            StopAllCoroutines();
+            if (pauseFireRoutine != null)
+            {
+                StopCoroutine(pauseFireRoutine);
+                pauseFireRoutine = null;
+            }
         }
         if (_rb.linearVelocity.x != 0 || _rb.linearVelocity.y != 0)
             _anim.SetBool("Moving", true);
@@ -81,9 +92,9 @@ public class Cerberus : MonoBehaviour {
     {
         float x;
         if (moveLeft)
-			x = -speed;
+            x = -speed;
         else
-			x = speed;
+            x = speed;
         return new Vector2(x, 0);
     }
 
@@ -100,73 +111,93 @@ public class Cerberus : MonoBehaviour {
         tempIce.GetComponent<Rigidbody2D>().linearVelocity = (Player.Instance.transform.position - transform.position).normalized * 5;
         _rb.linearVelocity = ChooseDirection();
         paused = false;
+        pauseFireRoutine = null;
     }
 
-	void DestroyEnemy () {
-		GameObject tempExit = Instantiate(exit, transform.position, transform.rotation);
-		tempExit.transform.SetParent (Dungeon.Instance.dungeonVisual.transform);
+    void DestroyEnemy () {
+        if (dead) return; // a weapon hit and a burn tick can both land the killing blow
+        dead = true;
 
-		Player.Instance.score += 1000;
+        GameObject tempExit = Instantiate(exit, transform.position, transform.rotation);
+        tempExit.transform.SetParent (Dungeon.Instance.dungeonVisual.transform);
 
-		Destroy(this.gameObject);
-	}
+        Player.Instance.score += 1000;
+
+        Destroy(this.gameObject);
+    }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if(collision.gameObject.tag == "WeaponCollider")
         {
-			gameObject.GetComponent<SpriteRenderer>().color = Color.white;
-			StopCoroutine(Burn());
-			StopCoroutine(Freeze());
-			if (Player.Instance.firePower > 0)
-			{
-				StartCoroutine(Burn());
-			}
-			if (Player.Instance.icePower > 0)
-			{
-				originalSpeed = speed;
-				StartCoroutine(Freeze());
-			}
+            ClearStatusEffects();
+            if (Player.Instance.firePower > 0)
+            {
+                burnRoutine = StartCoroutine(Burn());
+            }
+            if (Player.Instance.icePower > 0)
+            {
+                freezeRoutine = StartCoroutine(Freeze());
+            }
 
-			// damage enemy
-			int totalDamage = Mathf.FloorToInt(Player.Instance.baseDamage * (1.0f + (Player.Instance.firePower + Player.Instance.icePower) / 20.0f));
-			health -= totalDamage;
+            // damage enemy
+            int totalDamage = Mathf.FloorToInt(Player.Instance.baseDamage * (1.0f + (Player.Instance.firePower + Player.Instance.icePower) / 20.0f));
+            health -= totalDamage;
 
             if (health <= 0)
             {
-				DestroyEnemy ();               
+                DestroyEnemy ();
             }
         }
     }
 
-	IEnumerator Burn()
-	{
-		transform.Find("FlamesParticleEffect").gameObject.SetActive(true);
-		yield return new WaitForSeconds(0.5f);
-		health -= Player.Instance.firePower * 5;
-		if (health <= 0)
-		{
-			DestroyEnemy ();
-		}
-		yield return new WaitForSeconds(0.5f);
-		health -= Player.Instance.firePower * 5;
-		if (health <= 0)
-		{
-			DestroyEnemy ();
-		}
-		transform.Find("FlamesParticleEffect").gameObject.SetActive(false);
-	}
+    // stop any running burn/freeze and undo their effects
+    void ClearStatusEffects()
+    {
+        if (burnRoutine != null) StopCoroutine(burnRoutine);
+        if (freezeRoutine != null) StopCoroutine(freezeRoutine);
+        burnRoutine = null;
+        freezeRoutine = null;
 
-	IEnumerator Freeze()
-	{
-		transform.Find("IceParticleEffect").gameObject.SetActive(true);
-		float slowFactor = Mathf.Max(1 - Player.Instance.icePower / 10.0f, 0);
-		gameObject.GetComponent<SpriteRenderer>().color = Color.Lerp (Color.blue, Color.white, slowFactor);
-		originalSpeed = speed;
-		speed *= slowFactor;
-		yield return new WaitForSeconds(1);
-		speed = originalSpeed;
-		transform.Find("IceParticleEffect").gameObject.SetActive(false);
-		gameObject.GetComponent<SpriteRenderer>().color = Color.white;
-	}
+        speed = baseSpeed;
+        gameObject.GetComponent<SpriteRenderer>().color = Color.white;
+        SetEffectActive("FlamesParticleEffect", false);
+        SetEffectActive("IceParticleEffect", false);
+    }
+
+    void SetEffectActive(string effectName, bool active)
+    {
+        Transform effect = transform.Find(effectName);
+        if (effect != null) effect.gameObject.SetActive(active);
+    }
+
+    IEnumerator Burn()
+    {
+        SetEffectActive("FlamesParticleEffect", true);
+        for (int tick = 0; tick < 2; tick++)
+        {
+            yield return new WaitForSeconds(0.5f);
+            health -= Player.Instance.firePower * 5;
+            if (health <= 0)
+            {
+                DestroyEnemy ();
+                yield break;
+            }
+        }
+        SetEffectActive("FlamesParticleEffect", false);
+        burnRoutine = null;
+    }
+
+    IEnumerator Freeze()
+    {
+        SetEffectActive("IceParticleEffect", true);
+        float slowFactor = Mathf.Max(1 - Player.Instance.icePower / 10.0f, 0);
+        gameObject.GetComponent<SpriteRenderer>().color = Color.Lerp (Color.blue, Color.white, slowFactor);
+        speed = baseSpeed * slowFactor;
+        yield return new WaitForSeconds(1);
+        speed = baseSpeed;
+        SetEffectActive("IceParticleEffect", false);
+        gameObject.GetComponent<SpriteRenderer>().color = Color.white;
+        freezeRoutine = null;
+    }
 }

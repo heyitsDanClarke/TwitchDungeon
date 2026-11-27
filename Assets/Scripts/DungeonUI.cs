@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -49,9 +50,6 @@ public class DungeonUI : MonoBehaviour {
 		SoundController.Instance.musicSource.volume = GameMaster.Instance.music;
 		GameMaster.Instance.sfx = transform.Find("Settings Menu").Find("SFX Volume Slider").GetComponent<Slider>().value;
 		SoundController.Instance.efxSource.volume = GameMaster.Instance.sfx;
-		SoundController.Instance.musicSource.volume = GameMaster.Instance.music;
-		GameMaster.Instance.sfx = transform.Find("Settings Menu").Find("SFX Volume Slider").GetComponent<Slider>().value;
-		SoundController.Instance.efxSource.volume = GameMaster.Instance.sfx;
 
 		if (Input.GetKeyDown (KeyCode.Escape) && settingsMenuActive) { // if user presses the ESC key and the settings menu is active
 			HideSettingsMenu ();
@@ -96,15 +94,12 @@ public class DungeonUI : MonoBehaviour {
 		transform.Find("Pause Menu").gameObject.SetActive(true);
 
 		// pause moving entities
-		foreach (GameObject gameObjectInScene in FindObjectsOfType(typeof(GameObject))) {
-			try {
-				GameObject savedVelocity = gameObjectInScene.transform.Find ("Saved Velocity").gameObject;
-				if (savedVelocity != null) { // if the "Saved Velocity" is a child of the game object
-					Rigidbody2D rb = gameObjectInScene.GetComponent<Rigidbody2D>(); // rigidbody of entity
-					savedVelocity.GetComponent<Text> ().text = rb.linearVelocity.x.ToString () + "," + rb.linearVelocity.y.ToString (); // save current velocity of entity
-					rb.linearVelocity = new Vector2 (0, 0); // pause entity
-				}
-			} catch (NullReferenceException) {}
+		foreach (Rigidbody2D rb in FindObjectsByType<Rigidbody2D>(FindObjectsSortMode.None)) {
+			Transform savedVelocity = rb.transform.Find ("Saved Velocity");
+			if (savedVelocity == null) continue; // only entities with a "Saved Velocity" child are paused
+			// invariant culture: a comma decimal separator would otherwise corrupt the "x,y" pair
+			savedVelocity.GetComponent<Text> ().text = rb.linearVelocity.x.ToString (CultureInfo.InvariantCulture) + "," + rb.linearVelocity.y.ToString (CultureInfo.InvariantCulture); // save current velocity of entity
+			rb.linearVelocity = new Vector2 (0, 0); // pause entity
 		}
 	}
 
@@ -112,16 +107,18 @@ public class DungeonUI : MonoBehaviour {
 		transform.Find("Pause Menu").gameObject.SetActive(false);
 
 		// resume moving entities
-		foreach (GameObject gameObjectInScene in FindObjectsOfType(typeof(GameObject))) {
-			try {
-				GameObject savedVelocity = gameObjectInScene.transform.Find ("Saved Velocity").gameObject;
-				if (savedVelocity != null) { // if the "Saved Velocity" is a child of the game object
-					Rigidbody2D rb = gameObjectInScene.GetComponent<Rigidbody2D>(); // rigidbody of entity
-					string[] savedVelocityArray = savedVelocity.GetComponent<Text> ().text.Split (',');
-					rb.linearVelocity = new Vector2(float.Parse(savedVelocityArray[0]), float.Parse(savedVelocityArray[1])); // restore velocity of entity
-					savedVelocity.GetComponent<Text> ().text = "0,0"; // reset saved velocity
-				}
-			} catch (NullReferenceException) {}
+		foreach (Rigidbody2D rb in FindObjectsByType<Rigidbody2D>(FindObjectsSortMode.None)) {
+			Transform savedVelocity = rb.transform.Find ("Saved Velocity");
+			if (savedVelocity == null) continue; // only entities with a "Saved Velocity" child are paused
+			Text savedVelocityText = savedVelocity.GetComponent<Text> ();
+			string[] savedVelocityArray = savedVelocityText.text.Split (',');
+			float x, y;
+			if (savedVelocityArray.Length == 2
+				&& float.TryParse (savedVelocityArray [0], NumberStyles.Float, CultureInfo.InvariantCulture, out x)
+				&& float.TryParse (savedVelocityArray [1], NumberStyles.Float, CultureInfo.InvariantCulture, out y)) {
+				rb.linearVelocity = new Vector2 (x, y); // restore velocity of entity
+			}
+			savedVelocityText.text = "0,0"; // reset saved velocity
 		}
 	}
 

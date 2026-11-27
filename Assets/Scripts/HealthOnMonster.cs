@@ -7,27 +7,35 @@ public class HealthOnMonster : MonoBehaviour {
 	public float value;
 	public float maxValue;
 
-	// Use this for initialization
-	void Start () {
+	// whichever of these the parent has; looked up once instead of throwing and catching every frame
+	MonsterAI monster;
+	EyeBat eyeBat;
+	LootBoxController lootBox;
+	Transform bar;
 
+	void Start () {
+		monster = GetComponentInParent<MonsterAI>();
+		eyeBat = GetComponentInParent<EyeBat>();
+		lootBox = GetComponentInParent<LootBoxController>();
+		bar = transform.Find("Bar");
 	}
 
-	// Update is called once per frame
 	void Update () {
+		if (monster != null) {
+			value = monster.health;
+			maxValue = monster.maxHealth;
+		}
+		if (eyeBat != null) {
+			value = eyeBat.health;
+			maxValue = eyeBat.maxHealth;
+		}
+		if (lootBox != null) {
+			value = lootBox.health;
+			maxValue = lootBox.maxHealth;
+		}
 
-		try {
-		value = gameObject.GetComponentInParent<MonsterAI>().health;
-		maxValue = gameObject.GetComponentInParent<MonsterAI>().maxHealth;
-		} catch (NullReferenceException) {}
-		try {
-			value = gameObject.GetComponentInParent<EyeBat>().health;
-			maxValue = gameObject.GetComponentInParent<EyeBat>().maxHealth;
-		} catch (NullReferenceException) {}
-		try {
-			value = gameObject.GetComponentInParent<LootBoxController>().health;
-			maxValue = gameObject.GetComponentInParent<LootBoxController>().maxHealth;
-		} catch (NullReferenceException) {}
-			
-		transform.Find("Bar").transform.localScale = new Vector2 (Mathf.Max (value / maxValue, 0), 1);
+		if (maxValue > 0) {
+			bar.localScale = new Vector2 (Mathf.Max (value / maxValue, 0), 1);
+		}
 	}
 }

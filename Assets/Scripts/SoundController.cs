@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -30,6 +30,7 @@ public class SoundController : MonoBehaviour
 
     public void PlaySingle(AudioClip clip)
     {
+        efxSource.pitch = 1.0f; // undo any pitch left over from a randomized effect
         efxSource.clip = clip;
         efxSource.Play();
 

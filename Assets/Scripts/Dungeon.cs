@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -220,6 +220,38 @@ public class Dungeon : MonoBehaviour
         {
             Player.Instance.health -= 1;
         }
+    }
+
+    // find a spot for a dropped shard, walking from the dead enemy towards the player until it is clear of walls, boxes and levers
+    public Vector3 FindShardDropPosition(Vector3 enemyPosition)
+    {
+        Vector3 playerPosition = Player.Instance.transform.position;
+        Vector3 towardsEnemy = (enemyPosition - playerPosition).normalized;
+        Vector3 shardPosition = new Vector3(enemyPosition.x, enemyPosition.y, 0.0f);
+
+        // capped so a zero-length direction can never spin forever
+        for (int step = 0; step < 2000; step++)
+        {
+            int x = Mathf.RoundToInt(shardPosition.x);
+            int y = Mathf.RoundToInt(shardPosition.y);
+            if (x < 0 || y < 0 || x >= roomStructure.GetLength(0) || y >= roomStructure.GetLength(1))
+            {
+                return playerPosition;
+            }
+
+            bool notOnWall = roomStructure[x, y].tile != wall;
+            bool notOnBox = roomStructure[x, y].entity != box;
+            bool notOnLever = roomStructure[x, y].entity != lever;
+            bool onLeverButAtEdge = !notOnLever && Mathf.Abs(shardPosition.x - x) > 0.25f && Mathf.Abs(shardPosition.y - y) > 0.25f;
+            if (notOnWall && notOnBox && (notOnLever || onLeverButAtEdge))
+            {
+                return shardPosition - towardsEnemy * 0.1f;
+            }
+
+            shardPosition -= towardsEnemy * 0.05f;
+        }
+
+        return playerPosition;
     }
 
     // function for generating a random dungeon

@@ -45,11 +45,13 @@ public class PlayerUI : MonoBehaviour {
 		transform.Find ("Health Bar").Find("Max Value").GetComponent<Text>().text = Player.Instance.maxHealth.ToString ();
 		transform.Find ("Charges Bar").Find("Max Value").GetComponent<Text>().text = Player.Instance.maxCharges.ToString ();
 		transform.Find ("Fire Resistance Bar").Find ("Max Value").GetComponent<Text> ().text = Player.Instance.maxFireResistance.ToString ();
-		try {
-			transform.Find ("Boss Bar").Find ("Max Value").GetComponent<Text> ().text = GameObject.FindGameObjectWithTag ("Boss").GetComponent<Cerberus> ().maxHealth.ToString ();
-			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (true);
-		} catch (NullReferenceException) {
-			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (false);
+		// show the boss bar only while a boss is in the room
+		GameObject bossObject = GameObject.FindGameObjectWithTag ("Boss");
+		Cerberus bossScript = bossObject != null ? bossObject.GetComponent<Cerberus> () : null;
+		Transform bossBar = transform.Find ("Boss Bar");
+		bossBar.gameObject.SetActive (bossScript != null);
+		if (bossScript != null) {
+			bossBar.Find ("Max Value").GetComponent<Text> ().text = bossScript.maxHealth.ToString ();
 		}
 		healthValue.text = Player.Instance.health.ToString ();
 		chargesValue.text = Player.Instance.charges.ToString ();
@@ -57,11 +59,8 @@ public class PlayerUI : MonoBehaviour {
 		scoreValue.text = Player.Instance.score.ToString ();
 		iceValue.text = Player.Instance.icePower.ToString ();
 		fireValue.text = Player.Instance.firePower.ToString ();
-		try {
-			bossHealthValue.text = GameObject.FindGameObjectWithTag ("Boss").GetComponent<Cerberus> ().health.ToString ();
-			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (true);
-		} catch (NullReferenceException) {
-			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (false);
+		if (bossScript != null) {
+			bossHealthValue.text = bossScript.health.ToString ();
 		}
 
 		bool PauseMenuActive = false; // is there any menus active in the scene
@@ -83,9 +82,7 @@ public class PlayerUI : MonoBehaviour {
 				if (Poll.Instance._weaponDisplay.text == Poll.Instance.hammerText) {
 					Player.Instance.nextWeapon = Player.Instance.hammer;
                 } else if (Poll.Instance._weaponDisplay.text == Poll.Instance.spearText) {
-                    Debug.Log(Player.Instance.spear + " " + Player.Instance.nextWeapon);
                     Player.Instance.nextWeapon = Player.Instance.spear;
-                    Debug.Log(Player.Instance.spear + " " + Player.Instance.nextWeapon);
                 } else if (Poll.Instance._weaponDisplay.text == Poll.Instance.daggerText) {
 					Player.Instance.nextWeapon = Player.Instance.dagger;
                 } else {
