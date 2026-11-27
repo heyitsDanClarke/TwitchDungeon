@@ -143,7 +143,7 @@ public class Dungeon : MonoBehaviour
 
         // modify player's acceleration and drag
         Player.Instance.acceleration = Player.Instance.defaultAcceleration;
-        Player.Instance.rb.drag = 0.0f;
+        Player.Instance.rb.linearDamping = 0.0f;
         try
         {
 			int x = (int)Math.Round(Player.Instance.transform.position.x - Player.Instance.positionOffset.x, MidpointRounding.AwayFromZero); // integer x coordinate of player
@@ -154,7 +154,7 @@ public class Dungeon : MonoBehaviour
             }
             else if (roomStructure[x, y].tile == water)
             {
-                Player.Instance.rb.drag = 25.0f; // slow down player if player is in water
+                Player.Instance.rb.linearDamping = 25.0f; // slow down player if player is in water
                 Player.Instance.acceleration = Player.Instance.defaultAcceleration / 2.0f; // make water slightly slippery
             }
 
@@ -164,7 +164,7 @@ public class Dungeon : MonoBehaviour
                 Player.Instance.GetComponent<SpriteRenderer>().color = Color.red;
                 SoundController.Instance.lavaSizzleSource.mute = false;
 
-                Player.Instance.rb.drag = 2.5f; // slow down player a bit if player is in lava
+                Player.Instance.rb.linearDamping = 2.5f; // slow down player a bit if player is in lava
                 Player.Instance.acceleration = Player.Instance.defaultAcceleration / 2.0f; // make lava slightly slippery
                 Player.Instance.fireResistanceCooldown = Player.Instance.maxFireResistanceCooldown; // reset cooldown;
 
@@ -193,7 +193,7 @@ public class Dungeon : MonoBehaviour
             // apply lava damage over time
             if (Player.Instance.onFire)
             {
-                Player.Instance.transform.FindChild("FlamesParticleEffect").gameObject.SetActive(true);
+                Player.Instance.transform.Find("FlamesParticleEffect").gameObject.SetActive(true);
                 Player.Instance.fireDamageCooldown = Mathf.Max(0.0f, Player.Instance.fireDamageCooldown - (PauseMenuActive ? 0.0f : Time.deltaTime));
                 if (Player.Instance.fireDamageCooldown <= 0.0f)
                 { // player is being damaged after the damage cooldown
@@ -203,7 +203,7 @@ public class Dungeon : MonoBehaviour
             }
             else
             {
-                Player.Instance.transform.FindChild("FlamesParticleEffect").gameObject.SetActive(false);
+                Player.Instance.transform.Find("FlamesParticleEffect").gameObject.SetActive(false);
                 Player.Instance.fireDamageCooldown = Player.Instance.maxFireDamageCooldown;
             }
 
@@ -1374,7 +1374,7 @@ public class Dungeon : MonoBehaviour
         Player.Instance.levers = 0;
         Player.Instance.maxLevers = 0;
 
-        PlayerUI.Instance.transform.FindChild("Puzzle Bar").gameObject.SetActive(containsBlockPuzzle || containsSwitchPuzzle); // show panel containing box/switch info if there is a puzzle in the room
+        PlayerUI.Instance.transform.Find("Puzzle Bar").gameObject.SetActive(containsBlockPuzzle || containsSwitchPuzzle); // show panel containing box/switch info if there is a puzzle in the room
 
         if (containsBlockPuzzle)
         {
@@ -1392,9 +1392,9 @@ public class Dungeon : MonoBehaviour
             Player.Instance.maxBoxes = boxCount; // set the number of boxes in the dungeon
 
             // update UI
-            PlayerUI.Instance.transform.FindChild("Puzzle Bar").FindChild("Icon").GetComponent<Image>().sprite = PlayerUI.Instance.boxIcon;
-            PlayerUI.Instance.transform.FindChild("Puzzle Bar").FindChild("Value").GetComponent<Text>().text = Player.Instance.boxes.ToString();
-            PlayerUI.Instance.transform.FindChild("Puzzle Bar").FindChild("Max Value").GetComponent<Text>().text = Player.Instance.maxBoxes.ToString();
+            PlayerUI.Instance.transform.Find("Puzzle Bar").Find("Icon").GetComponent<Image>().sprite = PlayerUI.Instance.boxIcon;
+            PlayerUI.Instance.transform.Find("Puzzle Bar").Find("Value").GetComponent<Text>().text = Player.Instance.boxes.ToString();
+            PlayerUI.Instance.transform.Find("Puzzle Bar").Find("Max Value").GetComponent<Text>().text = Player.Instance.maxBoxes.ToString();
 
         }
         else if (containsSwitchPuzzle)
@@ -1403,9 +1403,9 @@ public class Dungeon : MonoBehaviour
             Player.Instance.maxLevers = 4;
 
             // update UI
-            PlayerUI.Instance.transform.FindChild("Puzzle Bar").FindChild("Icon").GetComponent<Image>().sprite = PlayerUI.Instance.leverIcon;
-            PlayerUI.Instance.transform.FindChild("Puzzle Bar").FindChild("Value").GetComponent<Text>().text = Player.Instance.levers.ToString();
-            PlayerUI.Instance.transform.FindChild("Puzzle Bar").FindChild("Max Value").GetComponent<Text>().text = Player.Instance.maxLevers.ToString();
+            PlayerUI.Instance.transform.Find("Puzzle Bar").Find("Icon").GetComponent<Image>().sprite = PlayerUI.Instance.leverIcon;
+            PlayerUI.Instance.transform.Find("Puzzle Bar").Find("Value").GetComponent<Text>().text = Player.Instance.levers.ToString();
+            PlayerUI.Instance.transform.Find("Puzzle Bar").Find("Max Value").GetComponent<Text>().text = Player.Instance.maxLevers.ToString();
         }
     }
 

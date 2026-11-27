@@ -44,7 +44,7 @@ public class EyeBat : MonoBehaviour {
         if (!PauseMenuActive)
         {
             if (Vector2.Distance(transform.position, Player.Instance.transform.position) > swoopRange && !swooping)
-                _rb.velocity = (target.transform.position - transform.position).normalized * seekSpeed;
+                _rb.linearVelocity = (target.transform.position - transform.position).normalized * seekSpeed;
             else if (!swooping)
             {
                 swooping = true;
@@ -57,20 +57,20 @@ public class EyeBat : MonoBehaviour {
             StopAllCoroutines();
         }
 
-		if (_rb.velocity.x > 0) {
+		if (_rb.linearVelocity.x > 0) {
 			transform.localScale = new Vector3 (-1, 1, 1);
-			transform.FindChild ("Health Bar").localScale = new Vector3 (-0.3f, 0.3f, 1.0f);
+			transform.Find ("Health Bar").localScale = new Vector3 (-0.3f, 0.3f, 1.0f);
 		} else {
 			transform.localScale = new Vector3 (1, 1, 1);
-			transform.FindChild ("Health Bar").localScale = new Vector3 (0.3f, 0.3f, 1.0f);
+			transform.Find ("Health Bar").localScale = new Vector3 (0.3f, 0.3f, 1.0f);
 		}
 	}
 
     IEnumerator Swoop()
     {
-        _rb.velocity = Vector3.zero;
+        _rb.linearVelocity = Vector3.zero;
         yield return new WaitForSeconds(2);
-        _rb.velocity = (target.transform.position - transform.position).normalized * swoopSpeed;
+        _rb.linearVelocity = (target.transform.position - transform.position).normalized * swoopSpeed;
         yield return new WaitForSeconds(1);
         swooping = false;
     }
@@ -98,7 +98,7 @@ public class EyeBat : MonoBehaviour {
 
             SoundController.Instance.RandomizeSfx(batHit);
 			// show health bar of enemy
-			transform.FindChild("Health Bar").gameObject.SetActive(true); 
+			transform.Find("Health Bar").gameObject.SetActive(true); 
 
 			// damage enemy
 			int totalDamage = Mathf.FloorToInt(Player.Instance.baseDamage * (1.0f + (Player.Instance.firePower + Player.Instance.icePower) / 20.0f));
@@ -166,7 +166,7 @@ public class EyeBat : MonoBehaviour {
 
     IEnumerator Burn()
     {
-        transform.FindChild("FlamesParticleEffect").gameObject.SetActive(true);
+        transform.Find("FlamesParticleEffect").gameObject.SetActive(true);
         yield return new WaitForSeconds(0.5f);
         health -= Player.Instance.firePower * 5;
         if(health <= 0)
@@ -179,11 +179,11 @@ public class EyeBat : MonoBehaviour {
         {
             DestroyEnemy();
         }
-        transform.FindChild("FlamesParticleEffect").gameObject.SetActive(false);
+        transform.Find("FlamesParticleEffect").gameObject.SetActive(false);
     }
     IEnumerator Freeze()
     {
-        transform.FindChild("IceParticleEffect").gameObject.SetActive(true);
+        transform.Find("IceParticleEffect").gameObject.SetActive(true);
 		float slowFactor = Mathf.Max(1 - Player.Instance.icePower / 10.0f, 0);
 		gameObject.GetComponent<SpriteRenderer> ().color = Color.Lerp (Color.blue, Color.white, slowFactor);
         originalSeekSpeed = seekSpeed;
@@ -193,7 +193,7 @@ public class EyeBat : MonoBehaviour {
         yield return new WaitForSeconds(1);
         seekSpeed = originalSeekSpeed;
         seekSpeed = originalSwoopSpeed;
-        transform.FindChild("IceParticleEffect").gameObject.SetActive(false);
+        transform.Find("IceParticleEffect").gameObject.SetActive(false);
         gameObject.GetComponent<SpriteRenderer>().color = Color.white;
     }
 }

@@ -41,7 +41,7 @@ public class GemController : MonoBehaviour {
 			speed += 5.0f * Time.deltaTime; // increase speed
 		}
 
-		Vector2 velocityDifference = (targetVelocity - rb.velocity) * 10.0f;
+		Vector2 velocityDifference = (targetVelocity - rb.linearVelocity) * 10.0f;
 		rb.AddForce (velocityDifference);
 	}
 

@@ -13,9 +13,9 @@ public class HealthBar : MonoBehaviour {
 	// Update is called once per frame
 	void Update () {
 
-		float value = float.Parse (transform.FindChild ("Value").GetComponent<Text> ().text);
-		float maxValue = float.Parse(transform.FindChild ("Max Value").GetComponent<Text> ().text);
+		float value = float.Parse (transform.Find ("Value").GetComponent<Text> ().text);
+		float maxValue = float.Parse(transform.Find ("Max Value").GetComponent<Text> ().text);
 
-		transform.FindChild("Bar").GetComponent<RectTransform> ().localScale = new Vector2 (Mathf.Max (value / maxValue, 0), 1);
+		transform.Find("Bar").GetComponent<RectTransform> ().localScale = new Vector2 (Mathf.Max (value / maxValue, 0), 1);
 	}
 }

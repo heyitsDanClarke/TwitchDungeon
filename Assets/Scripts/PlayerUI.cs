@@ -32,24 +32,24 @@ public class PlayerUI : MonoBehaviour {
 			Instance = this;
 		}
 
-		healthValue = transform.FindChild("Health Bar").FindChild("Value").GetComponent<Text>();
-		chargesValue = transform.FindChild("Charges Bar").FindChild("Value").GetComponent<Text>();
-		fireResistanceValue = transform.FindChild("Fire Resistance Bar").FindChild("Value").GetComponent<Text>();
-		scoreValue = transform.FindChild("Score Panel").FindChild("Value").GetComponent<Text>();
-		iceValue = transform.FindChild("Ice Power Panel").FindChild("Value").GetComponent<Text>();
-		fireValue = transform.FindChild("Fire Power Panel").FindChild("Value").GetComponent<Text>();
-		bossHealthValue = transform.FindChild("Boss Bar").FindChild("Value").GetComponent<Text>();
+		healthValue = transform.Find("Health Bar").Find("Value").GetComponent<Text>();
+		chargesValue = transform.Find("Charges Bar").Find("Value").GetComponent<Text>();
+		fireResistanceValue = transform.Find("Fire Resistance Bar").Find("Value").GetComponent<Text>();
+		scoreValue = transform.Find("Score Panel").Find("Value").GetComponent<Text>();
+		iceValue = transform.Find("Ice Power Panel").Find("Value").GetComponent<Text>();
+		fireValue = transform.Find("Fire Power Panel").Find("Value").GetComponent<Text>();
+		bossHealthValue = transform.Find("Boss Bar").Find("Value").GetComponent<Text>();
     }
 
 	void Update() {
-		transform.FindChild ("Health Bar").FindChild("Max Value").GetComponent<Text>().text = Player.Instance.maxHealth.ToString ();
-		transform.FindChild ("Charges Bar").FindChild("Max Value").GetComponent<Text>().text = Player.Instance.maxCharges.ToString ();
-		transform.FindChild ("Fire Resistance Bar").FindChild ("Max Value").GetComponent<Text> ().text = Player.Instance.maxFireResistance.ToString ();
+		transform.Find ("Health Bar").Find("Max Value").GetComponent<Text>().text = Player.Instance.maxHealth.ToString ();
+		transform.Find ("Charges Bar").Find("Max Value").GetComponent<Text>().text = Player.Instance.maxCharges.ToString ();
+		transform.Find ("Fire Resistance Bar").Find ("Max Value").GetComponent<Text> ().text = Player.Instance.maxFireResistance.ToString ();
 		try {
-			transform.FindChild ("Boss Bar").FindChild ("Max Value").GetComponent<Text> ().text = GameObject.FindGameObjectWithTag ("Boss").GetComponent<Cerberus> ().maxHealth.ToString ();
-			PlayerUI.Instance.transform.FindChild ("Boss Bar").gameObject.SetActive (true);
+			transform.Find ("Boss Bar").Find ("Max Value").GetComponent<Text> ().text = GameObject.FindGameObjectWithTag ("Boss").GetComponent<Cerberus> ().maxHealth.ToString ();
+			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (true);
 		} catch (NullReferenceException) {
-			PlayerUI.Instance.transform.FindChild ("Boss Bar").gameObject.SetActive (false);
+			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (false);
 		}
 		healthValue.text = Player.Instance.health.ToString ();
 		chargesValue.text = Player.Instance.charges.ToString ();
@@ -59,9 +59,9 @@ public class PlayerUI : MonoBehaviour {
 		fireValue.text = Player.Instance.firePower.ToString ();
 		try {
 			bossHealthValue.text = GameObject.FindGameObjectWithTag ("Boss").GetComponent<Cerberus> ().health.ToString ();
-			PlayerUI.Instance.transform.FindChild ("Boss Bar").gameObject.SetActive (true);
+			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (true);
 		} catch (NullReferenceException) {
-			PlayerUI.Instance.transform.FindChild ("Boss Bar").gameObject.SetActive (false);
+			PlayerUI.Instance.transform.Find ("Boss Bar").gameObject.SetActive (false);
 		}
 
 		bool PauseMenuActive = false; // is there any menus active in the scene
@@ -76,8 +76,8 @@ public class PlayerUI : MonoBehaviour {
 		// show next weapon panel when the next weapon panel countdown timer is still on
 		if (nextWeaponPanelCountdown > 0.0f) {
 			// update weapon durability panel
-			if (!transform.FindChild ("Next Weapon Panel").gameObject.activeSelf) {
-				transform.FindChild ("Next Weapon Panel").FindChild("Text").GetComponent<Text> ().text = "You are about\nto get a\n" + Poll.Instance._weaponDisplay.text + "!";
+			if (!transform.Find ("Next Weapon Panel").gameObject.activeSelf) {
+				transform.Find ("Next Weapon Panel").Find("Text").GetComponent<Text> ().text = "You are about\nto get a\n" + Poll.Instance._weaponDisplay.text + "!";
 
 				// update next weapon on GameMaster
 				if (Poll.Instance._weaponDisplay.text == Poll.Instance.hammerText) {
@@ -94,10 +94,10 @@ public class PlayerUI : MonoBehaviour {
 
 				Poll.Instance.ResetVoteWeapon(); // reset weapon votes
 			}
-			transform.FindChild ("Next Weapon Panel").gameObject.SetActive (true);
+			transform.Find ("Next Weapon Panel").gameObject.SetActive (true);
 		} else {
 			// show and update weapon durability timer
-			if (transform.FindChild ("Next Weapon Panel").gameObject.activeSelf) {
+			if (transform.Find ("Next Weapon Panel").gameObject.activeSelf) {
 
 				// update current weapon on GameMaster
 				Player.Instance.currentWeapon = Player.Instance.nextWeapon;
@@ -106,15 +106,15 @@ public class PlayerUI : MonoBehaviour {
 
 				Player.Instance.score += 25;
 
-				transform.FindChild ("Weapon Timer").gameObject.SetActive (true);
-				float weaponTimerMaxValue = float.Parse(transform.FindChild("Weapon Timer").FindChild ("Max Value").GetComponent<Text> ().text); // max value of the pie chart
-				transform.FindChild ("Weapon Timer").FindChild ("Real Value").GetComponent<Text> ().text = string.Format ("{0:F1}", weaponTimerMaxValue);
+				transform.Find ("Weapon Timer").gameObject.SetActive (true);
+				float weaponTimerMaxValue = float.Parse(transform.Find("Weapon Timer").Find ("Max Value").GetComponent<Text> ().text); // max value of the pie chart
+				transform.Find ("Weapon Timer").Find ("Real Value").GetComponent<Text> ().text = string.Format ("{0:F1}", weaponTimerMaxValue);
 			}
-			transform.FindChild ("Next Weapon Panel").gameObject.SetActive (false);
+			transform.Find ("Next Weapon Panel").gameObject.SetActive (false);
 		}
 
 		// update displayed value on timer
-		transform.FindChild ("Weapon Timer").FindChild ("Value").GetComponent<Text> ().text = string.Format ("{0:F1}", float.Parse(transform.FindChild ("Weapon Timer").FindChild ("Real Value").GetComponent<Text> ().text));
+		transform.Find ("Weapon Timer").Find ("Value").GetComponent<Text> ().text = string.Format ("{0:F1}", float.Parse(transform.Find ("Weapon Timer").Find ("Real Value").GetComponent<Text> ().text));
 
     }
 }

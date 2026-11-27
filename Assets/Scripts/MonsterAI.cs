@@ -130,7 +130,7 @@ public class MonsterAI : MonoBehaviour
 			targetVelocity = (path.vectorPath [currentWaypoint] - transform.position).normalized * speed; // target velocity of monster
 		}
 
-		Vector2 velocityDifference = (targetVelocity - rb.velocity) * acceleration * rb.mass;
+		Vector2 velocityDifference = (targetVelocity - rb.linearVelocity) * acceleration * rb.mass;
 		rb.AddForce (velocityDifference);
 
         float dist = Vector3.Distance(transform.position, path.vectorPath[currentWaypoint]);
@@ -171,7 +171,7 @@ public class MonsterAI : MonoBehaviour
             SoundController.Instance.RandomizeSfxLarge(largeMonsterHitSound);
 
             // show health bar of enemy
-            transform.FindChild("Health Bar").gameObject.SetActive(true); 
+            transform.Find("Health Bar").gameObject.SetActive(true); 
 
 			// damage enemy
 			int totalDamage = Mathf.FloorToInt(Player.Instance.baseDamage * (1.0f + (Player.Instance.firePower + Player.Instance.icePower) / 20.0f));
@@ -233,7 +233,7 @@ public class MonsterAI : MonoBehaviour
 
     IEnumerator Burn()
     {
-        transform.FindChild("FlamesParticleEffect").gameObject.SetActive(true);
+        transform.Find("FlamesParticleEffect").gameObject.SetActive(true);
         yield return new WaitForSeconds(0.5f);
 		health -= Player.Instance.firePower * 5;
         if (health <= 0)
@@ -246,19 +246,19 @@ public class MonsterAI : MonoBehaviour
         {
 			DestroyEnemy ();
         }
-        transform.FindChild("FlamesParticleEffect").gameObject.SetActive(false);
+        transform.Find("FlamesParticleEffect").gameObject.SetActive(false);
     }
 
     IEnumerator Freeze()
     {
-        transform.FindChild("IceParticleEffect").gameObject.SetActive(true);
+        transform.Find("IceParticleEffect").gameObject.SetActive(true);
 		float slowFactor = Mathf.Max(1 - Player.Instance.icePower / 10.0f, 0);
 		gameObject.GetComponent<SpriteRenderer>().color = Color.Lerp (Color.blue, Color.white, slowFactor);
         originalSpeed = speed;
 		speed *= slowFactor;
         yield return new WaitForSeconds(1);
         speed = originalSpeed;
-        transform.FindChild("IceParticleEffect").gameObject.SetActive(false);
+        transform.Find("IceParticleEffect").gameObject.SetActive(false);
         gameObject.GetComponent<SpriteRenderer>().color = Color.white;
     }
 

@@ -31,7 +31,7 @@ public class Box : MonoBehaviour {
 
 		rb = GetComponentInParent<Rigidbody2D>();
 		rb.mass = 1000000.0f; // mass of box
-		rb.drag = 0.0f; // drag of boxs
+		rb.linearDamping = 0.0f; // drag of boxs
 	}
 		
 	void FixedUpdate () {
@@ -149,7 +149,7 @@ public class Box : MonoBehaviour {
 			}
 
 			// add force if box is not moving
-			if (rb.velocity.magnitude < Player.Instance.speed / 100.0) {
+			if (rb.linearVelocity.magnitude < Player.Instance.speed / 100.0) {
 				rb.AddForce (direction * rb.mass * Player.Instance.speed * 1.2f, ForceMode2D.Impulse);
 			}
 		}
@@ -167,6 +167,6 @@ public class Box : MonoBehaviour {
 		//update position variables and stop moving the box
 		currPos = nextPos;
 		direction = new Vector2 (0, 0);
-		rb.velocity = new Vector2 (0, 0);
+		rb.linearVelocity = new Vector2 (0, 0);
 	}
 }

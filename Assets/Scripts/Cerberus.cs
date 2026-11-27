@@ -31,7 +31,7 @@ public class Cerberus : MonoBehaviour {
 		moveReset = UnityEngine.Random.Range(1, 3);
         _rb = GetComponent<Rigidbody2D>();
         _anim = GetComponent<Animator>();
-        _rb.velocity = ChooseDirection();
+        _rb.linearVelocity = ChooseDirection();
     }
 
     void Update()
@@ -70,7 +70,7 @@ public class Cerberus : MonoBehaviour {
             paused = false;
             StopAllCoroutines();
         }
-        if (_rb.velocity.x != 0 || _rb.velocity.y != 0)
+        if (_rb.linearVelocity.x != 0 || _rb.linearVelocity.y != 0)
             _anim.SetBool("Moving", true);
         else
             _anim.SetBool("Moving", false);
@@ -89,16 +89,16 @@ public class Cerberus : MonoBehaviour {
 
     IEnumerator PauseFire()
     {
-        _rb.velocity = Vector2.zero;
+        _rb.linearVelocity = Vector2.zero;
         paused = true;
         yield return new WaitForSeconds(0.5f);
         GameObject tempFire = Instantiate(fireball, new Vector2(transform.position.x - 0.5f, transform.position.y - 0.5f), transform.rotation);
         GameObject tempIce = Instantiate(iceball, new Vector2(transform.position.x + 0.5f, transform.position.y - 0.5f), transform.rotation);
         tempFire.transform.SetParent (Dungeon.Instance.enemyVisual.transform);
-        tempFire.GetComponent<Rigidbody2D>().velocity = (Player.Instance.transform.position - transform.position).normalized * 5;
+        tempFire.GetComponent<Rigidbody2D>().linearVelocity = (Player.Instance.transform.position - transform.position).normalized * 5;
         tempIce.transform.SetParent(Dungeon.Instance.enemyVisual.transform);
-        tempIce.GetComponent<Rigidbody2D>().velocity = (Player.Instance.transform.position - transform.position).normalized * 5;
-        _rb.velocity = ChooseDirection();
+        tempIce.GetComponent<Rigidbody2D>().linearVelocity = (Player.Instance.transform.position - transform.position).normalized * 5;
+        _rb.linearVelocity = ChooseDirection();
         paused = false;
     }
 
@@ -141,7 +141,7 @@ public class Cerberus : MonoBehaviour {
 
 	IEnumerator Burn()
 	{
-		transform.FindChild("FlamesParticleEffect").gameObject.SetActive(true);
+		transform.Find("FlamesParticleEffect").gameObject.SetActive(true);
 		yield return new WaitForSeconds(0.5f);
 		health -= Player.Instance.firePower * 5;
 		if (health <= 0)
@@ -154,19 +154,19 @@ public class Cerberus : MonoBehaviour {
 		{
 			DestroyEnemy ();
 		}
-		transform.FindChild("FlamesParticleEffect").gameObject.SetActive(false);
+		transform.Find("FlamesParticleEffect").gameObject.SetActive(false);
 	}
 
 	IEnumerator Freeze()
 	{
-		transform.FindChild("IceParticleEffect").gameObject.SetActive(true);
+		transform.Find("IceParticleEffect").gameObject.SetActive(true);
 		float slowFactor = Mathf.Max(1 - Player.Instance.icePower / 10.0f, 0);
 		gameObject.GetComponent<SpriteRenderer>().color = Color.Lerp (Color.blue, Color.white, slowFactor);
 		originalSpeed = speed;
 		speed *= slowFactor;
 		yield return new WaitForSeconds(1);
 		speed = originalSpeed;
-		transform.FindChild("IceParticleEffect").gameObject.SetActive(false);
+		transform.Find("IceParticleEffect").gameObject.SetActive(false);
 		gameObject.GetComponent<SpriteRenderer>().color = Color.white;
 	}
 }

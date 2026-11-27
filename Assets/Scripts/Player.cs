@@ -119,7 +119,7 @@ public class Player : MonoBehaviour
 
         rb = GetComponent<Rigidbody2D>();
         rb.mass = 1.0f; // mass of player
-        rb.drag = 0.0f; // drag of player
+        rb.linearDamping = 0.0f; // drag of player
         speed = defaultSpeed;
         acceleration = defaultAcceleration;
 
@@ -135,7 +135,7 @@ public class Player : MonoBehaviour
         onFire = false;
 		puzzleCompletedOnce = false;
 
-		defaultWeaponColliderLocalScale = transform.FindChild("WeaponCollider").localScale;
+		defaultWeaponColliderLocalScale = transform.Find("WeaponCollider").localScale;
 
         currentWeapon = 0;
 
@@ -143,7 +143,7 @@ public class Player : MonoBehaviour
         prevFirePower = 0;
         prevCharges = 0;
 
-        transform.FindChild("WeaponCollider").gameObject.SetActive(false);
+        transform.Find("WeaponCollider").gameObject.SetActive(false);
     }
 
 	public void RestartPenalty()
@@ -164,11 +164,11 @@ public class Player : MonoBehaviour
         fireDamageCooldown = maxFireDamageCooldown;
 		puzzleCompletedOnce = false;
         ResetWeapon();
-        PlayerUI.Instance.transform.FindChild("Weapon Timer").FindChild("Real Value").GetComponent<Text>().text = 0.0f.ToString(); // reset weapon durability timer
+        PlayerUI.Instance.transform.Find("Weapon Timer").Find("Real Value").GetComponent<Text>().text = 0.0f.ToString(); // reset weapon durability timer
         PlayerUI.Instance.nextWeaponPanelCountdown = 0.0f; // reset next weapon panel cooldown timer
-        PlayerUI.Instance.transform.FindChild("Next Weapon Panel").gameObject.SetActive(false); // hide next weapon panel
+        PlayerUI.Instance.transform.Find("Next Weapon Panel").gameObject.SetActive(false); // hide next weapon panel
 		transform.Find ("Saved Velocity").gameObject.GetComponent<Text> ().text = "0,0"; // reset player velocity
-		rb.velocity = new Vector2 (0, 0); // reset player velocity
+		rb.linearVelocity = new Vector2 (0, 0); // reset player velocity
     }
 
     // save the current state of the player to the beginning of the room 
@@ -212,7 +212,7 @@ public class Player : MonoBehaviour
 
         Vector2 targetVelocity = new Vector3(moveHorizontal, moveVertictal).normalized * speed; // target velocity of player
 
-        Vector2 velocityDifference = (targetVelocity - rb.velocity) * acceleration;
+        Vector2 velocityDifference = (targetVelocity - rb.linearVelocity) * acceleration;
         rb.AddForce(velocityDifference);
 
         HandleMovement();
@@ -357,7 +357,7 @@ public class Player : MonoBehaviour
         if (coll.gameObject.tag == "Loot")
         {
             // show health bar of loot box
-            coll.transform.FindChild("Health Bar").gameObject.SetActive(true);
+            coll.transform.Find("Health Bar").gameObject.SetActive(true);
 
             coll.gameObject.GetComponent<LootBoxController>().health -= 1;
 
@@ -420,7 +420,7 @@ public class Player : MonoBehaviour
 
     void HandleMovementAnimations()
     {
-        if ((rb.velocity.x > -0.1 && rb.velocity.x < 0.1) && (rb.velocity.y > -0.1 && rb.velocity.y < 0.1))
+        if ((rb.linearVelocity.x > -0.1 && rb.linearVelocity.x < 0.1) && (rb.linearVelocity.y > -0.1 && rb.linearVelocity.y < 0.1))
             anim.SetBool("Moving", false);
         else
             anim.SetBool("Moving", true);
@@ -453,19 +453,19 @@ public class Player : MonoBehaviour
         {
             case 0:
                 //sword
-				transform.FindChild("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x, defaultWeaponColliderLocalScale.y, defaultWeaponColliderLocalScale.z);
+				transform.Find("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x, defaultWeaponColliderLocalScale.y, defaultWeaponColliderLocalScale.z);
                 break;
             case 1:
                 //hammer
-				transform.FindChild("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x * 1.5f, defaultWeaponColliderLocalScale.y * 1.5f, defaultWeaponColliderLocalScale.z);
+				transform.Find("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x * 1.5f, defaultWeaponColliderLocalScale.y * 1.5f, defaultWeaponColliderLocalScale.z);
                 break;
             case 2:
                 //spear
-				transform.FindChild("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x * 2.5f, defaultWeaponColliderLocalScale.y, defaultWeaponColliderLocalScale.z);
+				transform.Find("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x * 2.5f, defaultWeaponColliderLocalScale.y, defaultWeaponColliderLocalScale.z);
                 break;
             case 3:
                 //dagger
-				transform.FindChild("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x, defaultWeaponColliderLocalScale.y * 2.25f, defaultWeaponColliderLocalScale.z);
+				transform.Find("WeaponCollider").localScale = new Vector3 (defaultWeaponColliderLocalScale.x, defaultWeaponColliderLocalScale.y * 2.25f, defaultWeaponColliderLocalScale.z);
                 break;
         }
 
@@ -477,30 +477,30 @@ public class Player : MonoBehaviour
 
         if (x == 1)
         {
-            transform.FindChild("WeaponCollider").localEulerAngles = new Vector3(0, 0, 0);
+            transform.Find("WeaponCollider").localEulerAngles = new Vector3(0, 0, 0);
         }
         else if (x == -1)
         {
-            transform.FindChild("WeaponCollider").localEulerAngles = new Vector3(0, 0, -0);
+            transform.Find("WeaponCollider").localEulerAngles = new Vector3(0, 0, -0);
         }
         else if (y == 1)
         {
-            transform.FindChild("WeaponCollider").localEulerAngles = new Vector3(0, 0, 90);
+            transform.Find("WeaponCollider").localEulerAngles = new Vector3(0, 0, 90);
         }
         else {
-            transform.FindChild("WeaponCollider").localEulerAngles = new Vector3(0, 0, -90);
+            transform.Find("WeaponCollider").localEulerAngles = new Vector3(0, 0, -90);
         }
 
         //trigger attack anim and collider
         anim.SetTrigger("meleeAttack");
 
-        transform.FindChild("WeaponCollider").gameObject.SetActive(true);
+        transform.Find("WeaponCollider").gameObject.SetActive(true);
 
         yield return new WaitForSeconds(0.1f);
-        transform.FindChild("WeaponCollider").gameObject.SetActive(false);
+        transform.Find("WeaponCollider").gameObject.SetActive(false);
         //charges -= 1;
 
         //restore collider scale
-        transform.FindChild("WeaponCollider").localScale = defaultWeaponColliderLocalScale;
+        transform.Find("WeaponCollider").localScale = defaultWeaponColliderLocalScale;
     }
 }

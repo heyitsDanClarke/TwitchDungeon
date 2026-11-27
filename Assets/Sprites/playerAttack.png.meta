@@ -1,26 +1,57 @@
 fileFormatVersion: 2
 guid: dad477a2929c74b9dadfe4364c6f5271
-timeCreated: 1488234718
-licenseType: Free
 TextureImporter:
-  fileIDToRecycleName:
-    21300000: playerAttack_0
-    21300002: playerAttack_1
-    21300004: playerAttack_2
-    21300006: playerAttack_3
-    21300008: playerAttack_4
-    21300010: playerAttack_5
-    21300012: playerAttack_6
-    21300014: playerAttack_7
-    21300016: playerAttack_8
-    21300018: playerAttack_9
-    21300020: playerAttack_10
-    21300022: playerAttack_11
-    21300024: playerAttack_12
-    21300026: playerAttack_13
-    21300028: playerAttack_14
-    21300030: playerAttack_15
-  serializedVersion: 4
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: playerAttack_0
+  - first:
+      213: 21300002
+    second: playerAttack_1
+  - first:
+      213: 21300004
+    second: playerAttack_2
+  - first:
+      213: 21300006
+    second: playerAttack_3
+  - first:
+      213: 21300008
+    second: playerAttack_4
+  - first:
+      213: 21300010
+    second: playerAttack_5
+  - first:
+      213: 21300012
+    second: playerAttack_6
+  - first:
+      213: 21300014
+    second: playerAttack_7
+  - first:
+      213: 21300016
+    second: playerAttack_8
+  - first:
+      213: 21300018
+    second: playerAttack_9
+  - first:
+      213: 21300020
+    second: playerAttack_10
+  - first:
+      213: 21300022
+    second: playerAttack_11
+  - first:
+      213: 21300024
+    second: playerAttack_12
+  - first:
+      213: 21300026
+    second: playerAttack_13
+  - first:
+      213: 21300028
+    second: playerAttack_14
+  - first:
+      213: 21300030
+    second: playerAttack_15
+  externalObjects: {}
+  serializedVersion: 13
   mipmaps:
     mipMapMode: 0
     enableMipMap: 0
@@ -28,6 +59,8 @@ TextureImporter:
     linearTexture: 0
     fadeOut: 0
     borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
     mipMapFadeDistanceStart: 1
     mipMapFadeDistanceEnd: 3
   bumpmap:
@@ -35,7 +68,12 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
+    flipGreenChannel: 0
   isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -43,10 +81,13 @@ TextureImporter:
   textureFormat: 1
   maxTextureSize: 2048
   textureSettings:
+    serializedVersion: 2
     filterMode: 0
-    aniso: -1
-    mipBias: -1
-    wrapMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
@@ -55,33 +96,64 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationDetail: -1
   textureType: 8
   textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
   maxTextureSizeSet: 0
   compressionQualitySet: 0
   textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 1
+  swizzle: 50462976
+  cookieLightType: 1
   platformSettings:
-  - buildTarget: DefaultTexturePlatform
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
     maxTextureSize: 2048
+    resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-  - buildTarget: Standalone
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 1
+  - serializedVersion: 4
+    buildTarget: Standalone
     maxTextureSize: 2048
+    resizeAlgorithm: 0
     textureFormat: 4
     textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 1
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 1
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -96,8 +168,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.48203045, y: 0.69952285}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 02305410000000000800000000000000
+      internalID: 21300000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_1
       rect:
@@ -109,8 +190,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.63240653, y: 0.6886793}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 22305410000000000800000000000000
+      internalID: 21300002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_2
       rect:
@@ -122,8 +212,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.70964336, y: 0.66448975}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 42305410000000000800000000000000
+      internalID: 21300004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_3
       rect:
@@ -135,8 +234,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.76024705, y: 0.602916}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 62305410000000000800000000000000
+      internalID: 21300006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_4
       rect:
@@ -148,8 +256,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.43379673, y: 0.4720476}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 82305410000000000800000000000000
+      internalID: 21300008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_5
       rect:
@@ -161,8 +278,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.3921832, y: 0.48520166}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: a2305410000000000800000000000000
+      internalID: 21300010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_6
       rect:
@@ -174,8 +300,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.3161586, y: 0.48520166}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: c2305410000000000800000000000000
+      internalID: 21300012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_7
       rect:
@@ -187,8 +322,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.29335132, y: 0.52795285}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: e2305410000000000800000000000000
+      internalID: 21300014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_8
       rect:
@@ -200,8 +344,17 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 03305410000000000800000000000000
+      internalID: 21300016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_9
       rect:
@@ -213,8 +366,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.42343438, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 23305410000000000800000000000000
+      internalID: 21300018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_10
       rect:
@@ -226,8 +388,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.39517817, y: 0.54439545}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 43305410000000000800000000000000
+      internalID: 21300020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_11
       rect:
@@ -239,8 +410,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.3602374, y: 0.5698812}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 63305410000000000800000000000000
+      internalID: 21300022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_12
       rect:
@@ -252,8 +432,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.60062885, y: 0.5147985}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: 83305410000000000800000000000000
+      internalID: 21300024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_13
       rect:
@@ -265,8 +454,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.6257862, y: 0.5000001}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: a3305410000000000800000000000000
+      internalID: 21300026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_14
       rect:
@@ -278,8 +476,17 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.6838414, y: 0.5000001}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: c3305410000000000800000000000000
+      internalID: 21300028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: playerAttack_15
       rect:
@@ -291,10 +498,49 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.7156334, y: 0.5000001}
       border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
       outline: []
+      physicsShape: []
       tessellationDetail: 0
+      bones: []
+      spriteID: e3305410000000000800000000000000
+      internalID: 21300030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
-  spritePackingTag: 
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      playerAttack_0: 21300000
+      playerAttack_1: 21300002
+      playerAttack_10: 21300020
+      playerAttack_11: 21300022
+      playerAttack_12: 21300024
+      playerAttack_13: 21300026
+      playerAttack_14: 21300028
+      playerAttack_15: 21300030
+      playerAttack_2: 21300004
+      playerAttack_3: 21300006
+      playerAttack_4: 21300008
+      playerAttack_5: 21300010
+      playerAttack_6: 21300012
+      playerAttack_7: 21300014
+      playerAttack_8: 21300016
+      playerAttack_9: 21300018
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

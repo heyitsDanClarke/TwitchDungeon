@@ -28,6 +28,6 @@ public class HealthOnMonster : MonoBehaviour {
 			maxValue = gameObject.GetComponentInParent<LootBoxController>().maxHealth;
 		} catch (NullReferenceException) {}
 			
-		transform.FindChild("Bar").transform.localScale = new Vector2 (Mathf.Max (value / maxValue, 0), 1);
+		transform.Find("Bar").transform.localScale = new Vector2 (Mathf.Max (value / maxValue, 0), 1);
 	}
 }

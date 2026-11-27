@@ -39,18 +39,18 @@ public class DungeonUI : MonoBehaviour {
 
 	void Start() {
 		// import variables from GameMaster
-		transform.FindChild ("Settings Menu").FindChild ("Music Volume Slider").GetComponent<Slider> ().value = GameMaster.Instance.music;
-		transform.FindChild ("Settings Menu").FindChild ("SFX Volume Slider").GetComponent<Slider> ().value = GameMaster.Instance.sfx;
+		transform.Find ("Settings Menu").Find ("Music Volume Slider").GetComponent<Slider> ().value = GameMaster.Instance.music;
+		transform.Find ("Settings Menu").Find ("SFX Volume Slider").GetComponent<Slider> ().value = GameMaster.Instance.sfx;
 	}
 
 	void Update () {
 		// update variables of GameMaster
-		GameMaster.Instance.music = transform.FindChild ("Settings Menu").FindChild ("Music Volume Slider").GetComponent<Slider> ().value;
+		GameMaster.Instance.music = transform.Find ("Settings Menu").Find ("Music Volume Slider").GetComponent<Slider> ().value;
 		SoundController.Instance.musicSource.volume = GameMaster.Instance.music;
-		GameMaster.Instance.sfx = transform.FindChild("Settings Menu").FindChild("SFX Volume Slider").GetComponent<Slider>().value;
+		GameMaster.Instance.sfx = transform.Find("Settings Menu").Find("SFX Volume Slider").GetComponent<Slider>().value;
 		SoundController.Instance.efxSource.volume = GameMaster.Instance.sfx;
 		SoundController.Instance.musicSource.volume = GameMaster.Instance.music;
-		GameMaster.Instance.sfx = transform.FindChild("Settings Menu").FindChild("SFX Volume Slider").GetComponent<Slider>().value;
+		GameMaster.Instance.sfx = transform.Find("Settings Menu").Find("SFX Volume Slider").GetComponent<Slider>().value;
 		SoundController.Instance.efxSource.volume = GameMaster.Instance.sfx;
 
 		if (Input.GetKeyDown (KeyCode.Escape) && settingsMenuActive) { // if user presses the ESC key and the settings menu is active
@@ -79,21 +79,21 @@ public class DungeonUI : MonoBehaviour {
 
 	public void showNextLevelMenu () {
 		nextLevelMenuActive = true;
-		transform.FindChild("Next Level Menu").gameObject.SetActive(true);
+		transform.Find("Next Level Menu").gameObject.SetActive(true);
 
 		// display alternative text if player
 		if (Dungeon.Instance.caveRoomsLeftUntilBoss < 0) {
-			transform.FindChild("Next Level Menu").FindChild("Resume Button").GetChild(0).GetComponent<Text>().text = "Main Menu";
+			transform.Find("Next Level Menu").Find("Resume Button").GetChild(0).GetComponent<Text>().text = "Main Menu";
 		}
 	}
 
 	public void hideNextLevelMenu () {
 		nextLevelMenuActive = false;
-		transform.FindChild("Next Level Menu").gameObject.SetActive(false);
+		transform.Find("Next Level Menu").gameObject.SetActive(false);
 	}
 
 	public void showPauselMenu () {
-		transform.FindChild("Pause Menu").gameObject.SetActive(true);
+		transform.Find("Pause Menu").gameObject.SetActive(true);
 
 		// pause moving entities
 		foreach (GameObject gameObjectInScene in FindObjectsOfType(typeof(GameObject))) {
@@ -101,15 +101,15 @@ public class DungeonUI : MonoBehaviour {
 				GameObject savedVelocity = gameObjectInScene.transform.Find ("Saved Velocity").gameObject;
 				if (savedVelocity != null) { // if the "Saved Velocity" is a child of the game object
 					Rigidbody2D rb = gameObjectInScene.GetComponent<Rigidbody2D>(); // rigidbody of entity
-					savedVelocity.GetComponent<Text> ().text = rb.velocity.x.ToString () + "," + rb.velocity.y.ToString (); // save current velocity of entity
-					rb.velocity = new Vector2 (0, 0); // pause entity
+					savedVelocity.GetComponent<Text> ().text = rb.linearVelocity.x.ToString () + "," + rb.linearVelocity.y.ToString (); // save current velocity of entity
+					rb.linearVelocity = new Vector2 (0, 0); // pause entity
 				}
 			} catch (NullReferenceException) {}
 		}
 	}
 
 	public void hidePauseMenu () {
-		transform.FindChild("Pause Menu").gameObject.SetActive(false);
+		transform.Find("Pause Menu").gameObject.SetActive(false);
 
 		// resume moving entities
 		foreach (GameObject gameObjectInScene in FindObjectsOfType(typeof(GameObject))) {
@@ -118,7 +118,7 @@ public class DungeonUI : MonoBehaviour {
 				if (savedVelocity != null) { // if the "Saved Velocity" is a child of the game object
 					Rigidbody2D rb = gameObjectInScene.GetComponent<Rigidbody2D>(); // rigidbody of entity
 					string[] savedVelocityArray = savedVelocity.GetComponent<Text> ().text.Split (',');
-					rb.velocity = new Vector2(float.Parse(savedVelocityArray[0]), float.Parse(savedVelocityArray[1])); // restore velocity of entity
+					rb.linearVelocity = new Vector2(float.Parse(savedVelocityArray[0]), float.Parse(savedVelocityArray[1])); // restore velocity of entity
 					savedVelocity.GetComponent<Text> ().text = "0,0"; // reset saved velocity
 				}
 			} catch (NullReferenceException) {}
@@ -127,32 +127,32 @@ public class DungeonUI : MonoBehaviour {
 
 	public void ShowSettingsMenu() {
 		settingsMenuActive = true;
-		transform.FindChild("Settings Menu").gameObject.SetActive(true);
+		transform.Find("Settings Menu").gameObject.SetActive(true);
 	}
 
 	public void HideSettingsMenu() {
 		settingsMenuActive = false;
-		transform.FindChild("Settings Menu").gameObject.SetActive(false);
+		transform.Find("Settings Menu").gameObject.SetActive(false);
 	}
 
 	public void ShowHelpMenu() {
 		helpMenuActive = true;
-		transform.FindChild("Help Menu").gameObject.SetActive(true);
+		transform.Find("Help Menu").gameObject.SetActive(true);
 	}
 
 	public void HideHelpMenu() {
 		helpMenuActive = false;
-		transform.FindChild("Help Menu").gameObject.SetActive(false);
+		transform.Find("Help Menu").gameObject.SetActive(false);
 	}
 
 	public void ShowQuitMenu() {
 		quitMenuActive = true;
-		transform.FindChild("Quit Menu").gameObject.SetActive(true);
+		transform.Find("Quit Menu").gameObject.SetActive(true);
 	}
 
 	public void HideQuitMenu() {
 		quitMenuActive = false;
-		transform.FindChild("Quit Menu").gameObject.SetActive(false);
+		transform.Find("Quit Menu").gameObject.SetActive(false);
 	}
 
 
@@ -165,7 +165,7 @@ public class DungeonUI : MonoBehaviour {
 		}
 
 		deathMenuActive = true;
-		transform.FindChild("Death Menu").gameObject.SetActive(true);
+		transform.Find("Death Menu").gameObject.SetActive(true);
 
 		Player.Instance.gameObject.SetActive (false); // hide player
 
@@ -179,7 +179,7 @@ public class DungeonUI : MonoBehaviour {
 		}
 
 		deathMenuActive = false;
-		transform.FindChild("Death Menu").gameObject.SetActive(false);
+		transform.Find("Death Menu").gameObject.SetActive(false);
 
 		Player.Instance.gameObject.SetActive (true); // show player
 	}
